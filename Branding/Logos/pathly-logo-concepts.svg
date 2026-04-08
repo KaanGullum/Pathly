@@ -1,0 +1,94 @@
+<svg width="1600" height="1180" viewBox="0 0 1600 1180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17365C"/>
+      <stop offset="100%" stop-color="#1C9594"/>
+    </linearGradient>
+    <linearGradient id="pinGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18415D"/>
+      <stop offset="100%" stop-color="#247F90"/>
+    </linearGradient>
+    <linearGradient id="stepGradient" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1C9594"/>
+      <stop offset="100%" stop-color="#4B7AE6"/>
+    </linearGradient>
+    <style>
+      .title { font: 700 44px "Avenir Next", "SF Pro Display", sans-serif; fill: #1C293D; }
+      .subtitle { font: 500 20px "Avenir Next", "SF Pro Text", sans-serif; fill: #5A6A7D; }
+      .cardTitle { font: 700 34px "Avenir Next", "SF Pro Display", sans-serif; fill: #1C293D; }
+      .cardBody { font: 500 21px "Avenir Next", "SF Pro Text", sans-serif; fill: #617086; }
+      .wordmark { font: 700 42px "Avenir Next", "SF Pro Display", sans-serif; fill: #1C293D; letter-spacing: -0.02em; }
+      .smallWordmark { font: 700 26px "Avenir Next", "SF Pro Display", sans-serif; fill: #1C293D; letter-spacing: -0.02em; }
+      .label { font: 600 18px "Avenir Next", "SF Pro Text", sans-serif; fill: #1C9594; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1180" fill="#F6FBFC"/>
+  <text x="74" y="86" class="title">Pathly Logo Concepts</text>
+  <text x="74" y="122" class="subtitle">Clean, student-friendly directions based on the app's teal and navy product palette.</text>
+
+  <rect x="70" y="160" width="680" height="420" rx="36" fill="white" stroke="#D7E6E8" stroke-width="2"/>
+  <rect x="850" y="160" width="680" height="420" rx="36" fill="white" stroke="#D7E6E8" stroke-width="2"/>
+  <rect x="70" y="640" width="680" height="420" rx="36" fill="white" stroke="#D7E6E8" stroke-width="2"/>
+  <rect x="850" y="640" width="680" height="420" rx="36" fill="white" stroke="#D7E6E8" stroke-width="2"/>
+
+  <g transform="translate(116 220)">
+    <rect width="170" height="170" rx="46" fill="url(#routeGradient)"/>
+    <path d="M68 126V58C68 29 91 6 120 6H143C172 6 195 29 195 58C195 87 172 110 143 110H115C100 110 88 122 88 137" stroke="white" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="68" cy="126" r="11" fill="#D7FFF6"/>
+    <circle cx="88" cy="137" r="10" fill="#FFD273"/>
+    <circle cx="143" cy="6" r="7" fill="#D7FFF6" fill-opacity="0.7"/>
+  </g>
+  <text x="334" y="274" class="label">Recommended</text>
+  <text x="334" y="317" class="cardTitle">Route P</text>
+  <text x="334" y="356" class="cardBody">A strong monogram that turns the letter P into a study route.</text>
+  <text x="334" y="389" class="cardBody">Best fit for app icon, splash, and wordmark lockups.</text>
+  <text x="334" y="442" class="wordmark">Pathly</text>
+
+  <g transform="translate(896 220)">
+    <rect width="170" height="170" rx="46" fill="#E8F7F4"/>
+    <path d="M30 124C30 82 55 54 81 46V123C62 118 45 118 30 124Z" fill="white" stroke="#B9DAD7" stroke-width="3"/>
+    <path d="M140 124C140 82 115 54 89 46V123C108 118 125 118 140 124Z" fill="white" stroke="#B9DAD7" stroke-width="3"/>
+    <path d="M85 126C85 102 93 80 107 62C116 50 127 42 138 38" stroke="#1C9594" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="85" cy="126" r="9" fill="#1C9594"/>
+    <circle cx="138" cy="38" r="11" fill="#305BC8"/>
+    <path d="M85 50V125" stroke="#D7E6E8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="1114" y="274" class="label">Academic</text>
+  <text x="1114" y="317" class="cardTitle">Beacon Book</text>
+  <text x="1114" y="356" class="cardBody">Open pages plus a guided route make the product feel</text>
+  <text x="1114" y="389" class="cardBody">study-first without looking old fashioned.</text>
+  <text x="1114" y="442" class="wordmark">Pathly</text>
+
+  <g transform="translate(116 700)">
+    <rect width="170" height="170" rx="46" fill="#1C293D"/>
+    <rect x="28" y="112" width="28" height="26" rx="10" fill="#B5F0E6"/>
+    <rect x="61" y="86" width="28" height="52" rx="10" fill="#68D3CA"/>
+    <rect x="94" y="58" width="28" height="80" rx="10" fill="#2FB5B9"/>
+    <rect x="127" y="30" width="28" height="108" rx="10" fill="url(#stepGradient)"/>
+    <path d="M34 116L67 92L100 64L134 38" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M121 38H134V51" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="34" cy="116" r="8" fill="#FFD273"/>
+  </g>
+  <text x="334" y="754" class="label">Progress-first</text>
+  <text x="334" y="797" class="cardTitle">Milestone</text>
+  <text x="334" y="836" class="cardBody">A more metrics-driven direction that emphasizes progress,</text>
+  <text x="334" y="869" class="cardBody">consistency, and momentum across study sessions.</text>
+  <text x="334" y="922" class="wordmark">Pathly</text>
+
+  <g transform="translate(896 700)">
+    <rect width="170" height="170" rx="46" fill="#EEF7F8"/>
+    <path d="M85 17C51 17 25 43 25 77C25 118 72 161 85 173C98 161 145 118 145 77C145 43 119 17 85 17Z" fill="url(#pinGradient)"/>
+    <path d="M85 131V78C85 63 97 51 112 51" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="85" cy="131" r="9" fill="#D7FFF6"/>
+    <circle cx="112" cy="51" r="10" fill="#FFD273"/>
+    <circle cx="85" cy="77" r="28" stroke="#D9EEF3" stroke-width="3"/>
+  </g>
+  <text x="1114" y="754" class="label">Approachable</text>
+  <text x="1114" y="797" class="cardTitle">Study Pin</text>
+  <text x="1114" y="836" class="cardBody">The most literal path-and-guidance option, with a friendly</text>
+  <text x="1114" y="869" class="cardBody">shape that still reads clearly at small icon sizes.</text>
+  <text x="1114" y="922" class="wordmark">Pathly</text>
+
+  <text x="76" y="1112" class="subtitle">Suggested primary direction: Route P. It is the clearest, most scalable mark for iPhone app icon use.</text>
+</svg>
