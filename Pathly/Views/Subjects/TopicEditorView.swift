@@ -15,6 +15,7 @@ struct TopicEditorView: View {
     @State private var weaknessLevel: Int
     @State private var importanceWeight: Double
     @State private var selectedGoalID: UUID?
+    @State private var isShowingAdvancedSettings: Bool
     @State private var errorMessage: String?
 
     private let planningEngine = PlanningEngine()
@@ -27,6 +28,7 @@ struct TopicEditorView: View {
         _weaknessLevel = State(initialValue: topic?.clampedWeakness ?? 3)
         _importanceWeight = State(initialValue: topic?.importanceWeight ?? 1.0)
         _selectedGoalID = State(initialValue: topic?.goal?.id)
+        _isShowingAdvancedSettings = State(initialValue: topic != nil)
     }
 
     var body: some View {
@@ -34,11 +36,20 @@ struct TopicEditorView: View {
             Form {
                 Section("Topic") {
                     TextField("Name", text: $name)
-                    Stepper("Estimated workload: \(estimatedMinutes) min", value: $estimatedMinutes, in: 30...1200, step: 15)
-                    Stepper("Weakness level: \(weaknessLevel)", value: $weaknessLevel, in: 1...5)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Importance weight: \(importanceWeight, format: .number.precision(.fractionLength(1)))x")
-                        Slider(value: $importanceWeight, in: 0.5...2.0, step: 0.1)
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("How big is this topic?")
+                            .font(.subheadline.weight(.semibold))
+
+                        HStack(spacing: 10) {
+                            workloadButton(title: "Quick", minutes: 45)
+                            workloadButton(title: "Standard", minutes: 90)
+                            workloadButton(title: "Deep", minutes: 150)
+                        }
+
+                        Text("Current estimate: \(estimatedMinutes) min")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -49,9 +60,23 @@ struct TopicEditorView: View {
                             Text(goal.title).tag(UUID?.some(goal.id))
                         }
                     }
+                    .pickerStyle(.menu)
+                }
+
+                Section {
+                    DisclosureGroup("Fine-tune planning", isExpanded: $isShowingAdvancedSettings) {
+                        Stepper("Custom estimate: \(estimatedMinutes) min", value: $estimatedMinutes, in: 30...1200, step: 15)
+                        Stepper("Weakness level: \(weaknessLevel)", value: $weaknessLevel, in: 1...5)
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Importance weight: \(importanceWeight, format: .number.precision(.fractionLength(1)))x")
+                            Slider(value: $importanceWeight, in: 0.5...2.0, step: 0.1)
+                        }
+                        .padding(.top, 4)
+                    }
                 }
             }
-            .navigationTitle(topic == nil ? "New Topic" : "Edit Topic")
+            .navigationTitle(topic == nil ? Text("New Topic") : Text("Edit Topic"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -78,7 +103,10 @@ struct TopicEditorView: View {
     private func saveTopic() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            errorMessage = "Each topic needs a name before it can be planned."
+            errorMessage = PathlyL10n.string(
+                "error.topic.name_required",
+                fallback: "Each topic needs a name before it can be planned."
+            )
             return
         }
 
@@ -111,5 +139,18 @@ struct TopicEditorView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func workloadButton(title: LocalizedStringKey, minutes: Int) -> some View {
+        Button {
+            estimatedMinutes = minutes
+        } label: {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(estimatedMinutes == minutes ? PathlyTheme.accent : PathlyTheme.accentSoft)
+        .foregroundStyle(estimatedMinutes == minutes ? .white : PathlyTheme.ink)
     }
 }

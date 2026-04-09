@@ -52,7 +52,7 @@ struct AvailabilityBlockEditorView: View {
                     }
                 }
             }
-            .navigationTitle(block == nil ? "New Block" : "Edit Block")
+            .navigationTitle(block == nil ? Text("New Block") : Text("Edit Block"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,7 +82,10 @@ struct AvailabilityBlockEditorView: View {
 
     private func saveBlock() {
         guard endTime > startTime else {
-            errorMessage = "Set the end time after the start time so Pathly can calculate daily capacity."
+            errorMessage = PathlyL10n.string(
+                "error.availability.end_after_start",
+                fallback: "Set the end time after the start time so Pathly can calculate daily capacity."
+            )
             return
         }
 

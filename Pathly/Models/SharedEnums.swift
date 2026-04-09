@@ -13,15 +13,15 @@ enum StudyTaskStatus: String, Codable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .planned:
-            return "Planned"
+            return PathlyL10n.string("status.planned", fallback: "Planned")
         case .completed:
-            return "Completed"
+            return PathlyL10n.string("status.completed", fallback: "Completed")
         case .partial:
-            return "Partial"
+            return PathlyL10n.string("status.partial", fallback: "Partial")
         case .skipped:
-            return "Skipped"
+            return PathlyL10n.string("status.skipped", fallback: "Skipped")
         case .missed:
-            return "Missed"
+            return PathlyL10n.string("status.missed", fallback: "Missed")
         }
     }
 
@@ -55,38 +55,38 @@ enum Weekday: Int, Codable, CaseIterable, Identifiable {
     var shortName: String {
         switch self {
         case .sunday:
-            return "Sun"
+            return PathlyL10n.string("weekday.short.sunday", fallback: "Sun")
         case .monday:
-            return "Mon"
+            return PathlyL10n.string("weekday.short.monday", fallback: "Mon")
         case .tuesday:
-            return "Tue"
+            return PathlyL10n.string("weekday.short.tuesday", fallback: "Tue")
         case .wednesday:
-            return "Wed"
+            return PathlyL10n.string("weekday.short.wednesday", fallback: "Wed")
         case .thursday:
-            return "Thu"
+            return PathlyL10n.string("weekday.short.thursday", fallback: "Thu")
         case .friday:
-            return "Fri"
+            return PathlyL10n.string("weekday.short.friday", fallback: "Fri")
         case .saturday:
-            return "Sat"
+            return PathlyL10n.string("weekday.short.saturday", fallback: "Sat")
         }
     }
 
     var longName: String {
         switch self {
         case .sunday:
-            return "Sunday"
+            return PathlyL10n.string("weekday.long.sunday", fallback: "Sunday")
         case .monday:
-            return "Monday"
+            return PathlyL10n.string("weekday.long.monday", fallback: "Monday")
         case .tuesday:
-            return "Tuesday"
+            return PathlyL10n.string("weekday.long.tuesday", fallback: "Tuesday")
         case .wednesday:
-            return "Wednesday"
+            return PathlyL10n.string("weekday.long.wednesday", fallback: "Wednesday")
         case .thursday:
-            return "Thursday"
+            return PathlyL10n.string("weekday.long.thursday", fallback: "Thursday")
         case .friday:
-            return "Friday"
+            return PathlyL10n.string("weekday.long.friday", fallback: "Friday")
         case .saturday:
-            return "Saturday"
+            return PathlyL10n.string("weekday.long.saturday", fallback: "Saturday")
         }
     }
 }

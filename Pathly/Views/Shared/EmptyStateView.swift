@@ -2,9 +2,9 @@ import SwiftUI
 
 struct EmptyStateView: View {
     let systemImage: String
-    let title: String
-    let message: String
-    var actionTitle: String?
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    var actionTitle: LocalizedStringKey?
     var action: (() -> Void)?
 
     var body: some View {
@@ -23,9 +23,11 @@ struct EmptyStateView: View {
                     .foregroundStyle(.secondary)
 
                 if let actionTitle, let action {
-                    Button(actionTitle, action: action)
-                        .buttonStyle(.borderedProminent)
-                        .tint(PathlyTheme.accent)
+                    Button(action: action) {
+                        Text(actionTitle)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(PathlyTheme.accent)
                 }
             }
         }

@@ -33,7 +33,7 @@ struct GoalsManagementView: View {
                                     .font(.headline)
                                     .foregroundStyle(PathlyTheme.ink)
 
-                                Text(goal.targetDate.formatted(date: .abbreviated, time: .omitted))
+                                Text(goal.targetDate, format: Date.FormatStyle(date: .abbreviated, time: .omitted))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
 

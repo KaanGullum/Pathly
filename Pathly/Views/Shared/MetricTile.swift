@@ -1,13 +1,13 @@
 import SwiftUI
 
 struct MetricTile: View {
-    let title: String
-    let value: String
-    var subtitle: String? = nil
+    let title: LocalizedStringKey
+    let value: LocalizedStringKey
+    var subtitle: LocalizedStringKey? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title.uppercased())
+            Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 

@@ -234,19 +234,21 @@ final class PlanningEngine {
         manualWeightBoost: Double
     ) -> String {
         let components = [
-            (label: "weak area", value: weaknessBoost),
-            (label: "near exam", value: urgencyBoost),
-            (label: "needs review", value: recencyBoost),
-            (label: "large backlog", value: remainingWorkBoost),
-            (label: "recent misses", value: missedTaskBoost),
-            (label: "manual boost", value: manualWeightBoost)
+            (label: PathlyL10n.string("planning.summary.weak_area", fallback: "weak area"), value: weaknessBoost),
+            (label: PathlyL10n.string("planning.summary.near_exam", fallback: "near exam"), value: urgencyBoost),
+            (label: PathlyL10n.string("planning.summary.needs_review", fallback: "needs review"), value: recencyBoost),
+            (label: PathlyL10n.string("planning.summary.large_backlog", fallback: "large backlog"), value: remainingWorkBoost),
+            (label: PathlyL10n.string("planning.summary.recent_misses", fallback: "recent misses"), value: missedTaskBoost),
+            (label: PathlyL10n.string("planning.summary.manual_boost", fallback: "manual boost"), value: manualWeightBoost)
         ]
             .filter { $0.value > 0 }
             .sorted { $0.value > $1.value }
             .prefix(2)
             .map(\.label)
 
-        return components.isEmpty ? "balanced review" : components.joined(separator: " + ")
+        return components.isEmpty
+            ? PathlyL10n.string("planning.summary.balanced_review", fallback: "balanced review")
+            : components.joined(separator: " + ")
     }
 
     private func urgencyBoost(for targetDate: Date?, referenceDate: Date) -> Double {

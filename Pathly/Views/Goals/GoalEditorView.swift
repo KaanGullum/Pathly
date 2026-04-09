@@ -31,7 +31,7 @@ struct GoalEditorView: View {
                         .lineLimit(3...5)
                 }
             }
-            .navigationTitle(goal == nil ? "New Goal" : "Edit Goal")
+            .navigationTitle(goal == nil ? Text("New Goal") : Text("Edit Goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -58,7 +58,10 @@ struct GoalEditorView: View {
     private func saveGoal() {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
-            errorMessage = "Give this goal a title so it can drive urgency correctly."
+            errorMessage = PathlyL10n.string(
+                "error.goal.title_required",
+                fallback: "Give this goal a title so it can drive urgency correctly."
+            )
             return
         }
 

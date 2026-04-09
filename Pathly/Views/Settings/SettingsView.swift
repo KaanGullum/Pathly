@@ -3,43 +3,65 @@ import SwiftData
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(PathlyAppState.self) private var appState
-    @AppStorage("pathly.completedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage(AppLanguage.storageKey) private var appLanguageRawValue = AppLanguage.system.rawValue
 
     @State private var errorMessage: String?
     @State private var isShowingResetConfirmation = false
 
-    private let planningEngine = PlanningEngine()
     private let sampleDataSeeder = SampleDataSeeder()
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Planning") {
-                    Button("Generate fresh 7-day plan") {
-                        generateFreshPlan()
-                    }
+            PathlyScreen {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        DashboardCard {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Language")
+                                    .font(.headline)
+                                    .foregroundStyle(PathlyTheme.ink)
 
-                    Button("Re-run onboarding") {
-                        appState.forceOnboarding = true
-                        hasCompletedOnboarding = false
-                    }
-                }
+                                Text("Choose the language Pathly should use across the app.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
 
-                Section("Demo") {
-                    Button("Load demo scenario") {
-                        loadDemo()
-                    }
+                                Picker("App language", selection: $appLanguageRawValue) {
+                                    ForEach(AppLanguage.allCases) { language in
+                                        Text(language.displayName).tag(language.rawValue)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
+                            }
+                        }
 
-                    Button("Clear all data and restart", role: .destructive) {
-                        isShowingResetConfirmation = true
-                    }
-                }
+                        DashboardCard {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Data & privacy")
+                                    .font(.headline)
+                                    .foregroundStyle(PathlyTheme.ink)
 
-                Section("App info") {
-                    Text("Pathly is an offline-first study planner that uses a deterministic priority engine to decide what to study next.")
-                    Text("Version 1.0 MVP")
-                        .foregroundStyle(.secondary)
+                                Text("Pathly keeps your study data on this device. Reset only if you want a completely fresh start.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+
+                                Button(role: .destructive) {
+                                    isShowingResetConfirmation = true
+                                } label: {
+                                    Text("Reset all local data")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.red)
+                            }
+                        }
+
+                        Text("v\(Bundle.main.pathlyVersionString) (\(Bundle.main.pathlyBuildString))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 18)
                 }
             }
             .navigationTitle("Settings")
@@ -61,31 +83,9 @@ struct SettingsView: View {
         }
     }
 
-    private func generateFreshPlan() {
-        do {
-            _ = try planningEngine.regeneratePlan(in: modelContext)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func loadDemo() {
-        do {
-            try sampleDataSeeder.seedDemo(in: modelContext, replaceExisting: true, regeneratePlan: true)
-            hasCompletedOnboarding = true
-            appState.forceOnboarding = false
-            appState.selectedTab = 0
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
     private func clearAllAndRestart() {
         do {
             try sampleDataSeeder.clearAll(in: modelContext)
-            hasCompletedOnboarding = false
-            appState.forceOnboarding = true
-            appState.selectedTab = 0
         } catch {
             errorMessage = error.localizedDescription
         }

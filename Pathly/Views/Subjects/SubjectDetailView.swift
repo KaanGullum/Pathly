@@ -10,6 +10,7 @@ struct SubjectDetailView: View {
     @State private var editingTopic: Topic?
     @State private var isPresentingTopicEditor = false
     @State private var isPresentingSubjectEditor = false
+    @State private var isPresentingQuickCapture = false
 
     private let planningEngine = PlanningEngine()
 
@@ -46,6 +47,30 @@ struct SubjectDetailView: View {
                         Text("\(subject.totalCompletedMinutes) of \(subject.totalEstimatedMinutes) minutes complete")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                    }
+                }
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                DashboardCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Add topics faster", systemImage: "text.badge.plus")
+                            .font(.headline)
+                            .foregroundStyle(PathlyTheme.ink)
+
+                        Text("Paste a whole outline at once and let Pathly create the topics with sensible defaults.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            isPresentingQuickCapture = true
+                        } label: {
+                            Label("Quick Add Topics", systemImage: "sparkles")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(PathlyTheme.accent)
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -116,6 +141,9 @@ struct SubjectDetailView: View {
         }
         .sheet(isPresented: $isPresentingSubjectEditor) {
             SubjectEditorView(subject: subject)
+        }
+        .sheet(isPresented: $isPresentingQuickCapture) {
+            QuickTopicCaptureView(subject: subject)
         }
     }
 

@@ -20,6 +20,10 @@ struct TodayDashboardView: View {
                     VStack(spacing: 16) {
                         heroCard
 
+                        if let recommendedTask {
+                            focusCard(for: recommendedTask)
+                        }
+
                         if let warning = analyticsViewModel.snapshot.goalWarnings.first {
                             DashboardCard {
                                 Label("Overload risk", systemImage: "exclamationmark.triangle.fill")
@@ -41,62 +45,16 @@ struct TodayDashboardView: View {
                                 refreshAll()
                             }
                         } else {
-                            ForEach(todayTasks) { task in
-                                DashboardCard {
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        HStack(alignment: .top) {
-                                            VStack(alignment: .leading, spacing: 6) {
-                                                Text(task.topic.name)
-                                                    .font(.headline)
-                                                    .foregroundStyle(PathlyTheme.ink)
+                            if !queueTasks.isEmpty {
+                                if recommendedTask != nil {
+                                    Text("Later today")
+                                        .font(.headline)
+                                        .foregroundStyle(PathlyTheme.ink)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
 
-                                                Text(task.topic.subject.name)
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
-                                            }
-
-                                            Spacer()
-
-                                            StatusBadgeView(status: task.status)
-                                        }
-
-                                        HStack {
-                                            Label("\(task.plannedMinutes) min", systemImage: "timer")
-                                            Spacer()
-                                            if !task.prioritySummary.isEmpty {
-                                                Text(task.prioritySummary.capitalized)
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                        }
-                                        .font(.caption)
-
-                                        if task.status == .planned {
-                                            HStack(spacing: 10) {
-                                                Button("Start") {
-                                                    selectedTask = task
-                                                }
-                                                .buttonStyle(.bordered)
-
-                                                Button("Complete") {
-                                                    viewModel.complete(task: task, in: modelContext)
-                                                    analyticsViewModel.load(in: modelContext)
-                                                }
-                                                .buttonStyle(.borderedProminent)
-                                                .tint(PathlyTheme.accent)
-
-                                                Button("Skip") {
-                                                    viewModel.skip(task: task, in: modelContext)
-                                                    analyticsViewModel.load(in: modelContext)
-                                                }
-                                                .buttonStyle(.bordered)
-                                                .tint(.pink)
-                                            }
-                                        } else if task.status == .partial {
-                                            Text("Partial session recorded: \(task.actualMinutes ?? 0) minutes")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
+                                ForEach(queueTasks) { task in
+                                    taskCard(for: task)
                                 }
                             }
                         }
@@ -153,6 +111,19 @@ struct TodayDashboardView: View {
             }
     }
 
+    private var recommendedTask: StudyTask? {
+        todayTasks.first { $0.status == .planned }
+    }
+
+    private var queueTasks: [StudyTask] {
+        guard let recommendedTask else { return todayTasks }
+        return todayTasks.filter { $0.id != recommendedTask.id }
+    }
+
+    private var plannedTaskCount: Int {
+        todayTasks.filter { $0.status == .planned }.count
+    }
+
     private var heroCard: some View {
         DashboardCard {
             VStack(alignment: .leading, spacing: 14) {
@@ -160,7 +131,7 @@ struct TodayDashboardView: View {
                     .font(.title.weight(.bold))
                     .foregroundStyle(PathlyTheme.ink)
 
-                Text(todayTasks.isEmpty ? "Nothing scheduled yet." : "Here’s the plan your engine built for today.")
+                Text(heroMessage)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -180,23 +151,162 @@ struct TodayDashboardView: View {
         }
     }
 
+    private var heroMessage: String {
+        if let recommendedTask {
+            return PathlyL10n.format(
+                "today.hero.recommended",
+                fallback: "Start with %@, then Pathly will keep the rest of your queue in order.",
+                recommendedTask.topic.name
+            )
+        }
+
+        return todayTasks.isEmpty
+            ? PathlyL10n.string("today.hero.empty", fallback: "Nothing scheduled yet.")
+            : PathlyL10n.string("today.hero.ready", fallback: "Here’s the plan your engine built for today.")
+    }
+
+    private func focusCard(for task: StudyTask) -> some View {
+        DashboardCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Focus now")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PathlyTheme.accent)
+
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(task.topic.name)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(PathlyTheme.ink)
+
+                        Text(task.topic.subject.name)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    StatusBadgeView(status: task.status)
+                }
+
+                taskMetaRow(for: task)
+
+                if plannedTaskCount > 1 {
+                    Text(remainingSessionsText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                taskActions(for: task, detailLabel: "Log Details", primaryLabel: "Done")
+            }
+        }
+    }
+
+    private func taskCard(for task: StudyTask) -> some View {
+        DashboardCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(task.topic.name)
+                            .font(.headline)
+                            .foregroundStyle(PathlyTheme.ink)
+
+                        Text(task.topic.subject.name)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    StatusBadgeView(status: task.status)
+                }
+
+                taskMetaRow(for: task)
+
+                if task.status == .planned {
+                    taskActions(for: task, detailLabel: "Log", primaryLabel: "Complete")
+                } else if task.status == .partial {
+                    Text("Partial session recorded: \(task.actualMinutes ?? 0) minutes")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func taskMetaRow(for task: StudyTask) -> some View {
+        HStack {
+            Label("\(task.plannedMinutes) min", systemImage: "timer")
+            Spacer()
+            if !task.prioritySummary.isEmpty {
+                Text(task.prioritySummary)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.caption)
+    }
+
+    private func taskActions(for task: StudyTask, detailLabel: LocalizedStringKey, primaryLabel: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Button {
+                selectedTask = task
+            } label: {
+                Text(detailLabel)
+            }
+            .buttonStyle(.bordered)
+
+            Button {
+                complete(task)
+            } label: {
+                Text(primaryLabel)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(PathlyTheme.accent)
+
+            Button("Skip") {
+                skip(task)
+            }
+            .buttonStyle(.bordered)
+            .tint(.pink)
+        }
+    }
+
     private var greeting: String {
         let hour = calendar.component(.hour, from: .now)
         let prefix: String
         switch hour {
         case 0..<12:
-            prefix = "Good morning"
+            prefix = PathlyL10n.string("today.greeting.morning", fallback: "Good morning")
         case 12..<18:
-            prefix = "Good afternoon"
+            prefix = PathlyL10n.string("today.greeting.afternoon", fallback: "Good afternoon")
         default:
-            prefix = "Good evening"
+            prefix = PathlyL10n.string("today.greeting.evening", fallback: "Good evening")
         }
-        let name = profiles.first?.displayName ?? "Student"
+        let savedName = profiles.first?.displayName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let name = savedName.isEmpty ? PathlyL10n.string("common.student", fallback: "Student") : savedName
         return "\(prefix), \(name)"
+    }
+
+    private var remainingSessionsText: String {
+        let remainingCount = plannedTaskCount - 1
+        let key = remainingCount == 1 ? "today.remaining_sessions.singular" : "today.remaining_sessions.plural"
+        let fallback = remainingCount == 1
+            ? "%d more planned session after this one."
+            : "%d more planned sessions after this one."
+        return PathlyL10n.format(key, fallback: fallback, remainingCount)
     }
 
     private func refreshAll() {
         viewModel.refreshPlan(in: modelContext)
+        analyticsViewModel.load(in: modelContext)
+    }
+
+    private func complete(_ task: StudyTask) {
+        viewModel.complete(task: task, in: modelContext)
+        analyticsViewModel.load(in: modelContext)
+    }
+
+    private func skip(_ task: StudyTask) {
+        viewModel.skip(task: task, in: modelContext)
         analyticsViewModel.load(in: modelContext)
     }
 

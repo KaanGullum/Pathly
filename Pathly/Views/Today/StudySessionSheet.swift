@@ -12,6 +12,7 @@ struct StudySessionSheet: View {
     @State private var difficultyRating = 3
     @State private var focusRating = 3
     @State private var notes = ""
+    @State private var isShowingReflectionFields = false
     @State private var errorMessage: String?
 
     private let taskActionService = StudyTaskActionService()
@@ -38,18 +39,24 @@ struct StudySessionSheet: View {
 
                 Section("What happened?") {
                     Stepper("Actual minutes: \(actualMinutes)", value: $actualMinutes, in: 1...max(task.plannedMinutes * 2, 15), step: 5)
-                    Picker("Difficulty", selection: $difficultyRating) {
-                        ForEach(1...5, id: \.self) { value in
-                            Text("\(value)").tag(value)
+                }
+
+                Section {
+                    DisclosureGroup("Optional reflections", isExpanded: $isShowingReflectionFields) {
+                        Picker("Difficulty", selection: $difficultyRating) {
+                            ForEach(1...5, id: \.self) { value in
+                                Text("\(value)").tag(value)
+                            }
                         }
-                    }
-                    Picker("Focus", selection: $focusRating) {
-                        ForEach(1...5, id: \.self) { value in
-                            Text("\(value)").tag(value)
+                        Picker("Focus", selection: $focusRating) {
+                            ForEach(1...5, id: \.self) { value in
+                                Text("\(value)").tag(value)
+                            }
                         }
+
+                        TextField("Notes", text: $notes, axis: .vertical)
+                            .lineLimit(3...5)
                     }
-                    TextField("Notes", text: $notes, axis: .vertical)
-                        .lineLimit(3...5)
                 }
             }
             .navigationTitle("Study Session")
@@ -63,13 +70,13 @@ struct StudySessionSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 12) {
-                    Button("Save Partial") {
+                    Button("Need More Time") {
                         savePartial()
                     }
                     .buttonStyle(.bordered)
                     .tint(.orange)
 
-                    Button("Mark Complete") {
+                    Button("Done") {
                         saveComplete()
                     }
                     .buttonStyle(.borderedProminent)

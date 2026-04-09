@@ -13,11 +13,28 @@ struct AvailabilityEditorView: View {
 
     @State private var editingBlock: AvailabilityBlock?
     @State private var isPresentingEditor = false
+    @State private var templateFeedback: String?
 
     private let planningEngine = PlanningEngine()
+    private let templateService = AvailabilityTemplateService()
 
     var body: some View {
         List {
+            Section {
+                DashboardCard {
+                    AvailabilityPresetPicker { template in
+                        apply(template: template)
+                    }
+
+                    if let templateFeedback {
+                        Text(templateFeedback)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .listRowBackground(Color.clear)
+            }
+
             ForEach(Weekday.allCases) { weekday in
                 Section(weekday.longName) {
                     let dayBlocks = blocks.filter { $0.weekday == weekday }
@@ -74,6 +91,30 @@ struct AvailabilityEditorView: View {
             _ = try planningEngine.regeneratePlan(in: modelContext)
         } catch {
             assertionFailure("Failed to delete availability block: \(error)")
+        }
+    }
+
+    private func apply(template: AvailabilityTemplate) {
+        do {
+            let result = try templateService.apply(template, in: modelContext)
+            try modelContext.save()
+            _ = try planningEngine.regeneratePlan(in: modelContext)
+
+            if result.insertedCount > 0 {
+                let key = result.insertedCount == 1 ? "availability.template.added.singular" : "availability.template.added.plural"
+                let fallback = result.insertedCount == 1
+                    ? "Added %d block from %@."
+                    : "Added %d blocks from %@."
+                templateFeedback = PathlyL10n.format(key, fallback: fallback, result.insertedCount, template.title)
+            } else {
+                templateFeedback = PathlyL10n.format(
+                    "availability.template.exists",
+                    fallback: "%@ is already in your schedule.",
+                    template.title
+                )
+            }
+        } catch {
+            assertionFailure("Failed to apply availability template: \(error)")
         }
     }
 }

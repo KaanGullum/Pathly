@@ -11,28 +11,26 @@ final class OnboardingViewModel {
     var isWorking = false
 
     private let planningEngine: PlanningEngine
-    private let sampleDataSeeder: SampleDataSeeder
 
     init(
-        planningEngine: PlanningEngine = PlanningEngine(),
-        sampleDataSeeder: SampleDataSeeder = SampleDataSeeder()
+        planningEngine: PlanningEngine = PlanningEngine()
     ) {
         self.planningEngine = planningEngine
-        self.sampleDataSeeder = sampleDataSeeder
     }
 
     func load(profile: UserProfile?) {
         if displayName.isEmpty {
-            displayName = profile?.displayName ?? ""
+            let savedName = profile?.displayName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            displayName = savedName == "Student" ? "" : savedName
         }
     }
 
     func saveProfile(existingProfile: UserProfile?, in context: ModelContext) throws {
         let finalName = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         if let existingProfile {
-            existingProfile.displayName = finalName.isEmpty ? "Student" : finalName
+            existingProfile.displayName = finalName
         } else {
-            context.insert(UserProfile(displayName: finalName.isEmpty ? "Student" : finalName))
+            context.insert(UserProfile(displayName: finalName))
         }
         try context.save()
     }
@@ -45,12 +43,18 @@ final class OnboardingViewModel {
         in context: ModelContext
     ) -> Bool {
         guard subjectCount > 0, topicCount > 0 else {
-            errorMessage = "Add at least one subject and one topic before generating your first plan."
+            errorMessage = PathlyL10n.string(
+                "error.onboarding.subject_topic_required",
+                fallback: "Add at least one subject and one topic before generating your first plan."
+            )
             return false
         }
 
         guard availabilityCount > 0 else {
-            errorMessage = "Add at least one availability block so Pathly can plan realistic days."
+            errorMessage = PathlyL10n.string(
+                "error.onboarding.availability_required",
+                fallback: "Add at least one availability block so Pathly can plan realistic days."
+            )
             return false
         }
 
@@ -60,21 +64,6 @@ final class OnboardingViewModel {
         do {
             try saveProfile(existingProfile: existingProfile, in: context)
             _ = try planningEngine.regeneratePlan(in: context)
-            errorMessage = nil
-            return true
-        } catch {
-            errorMessage = error.localizedDescription
-            return false
-        }
-    }
-
-    func loadDemo(in context: ModelContext) -> Bool {
-        isWorking = true
-        defer { isWorking = false }
-
-        do {
-            try sampleDataSeeder.seedDemo(in: context, replaceExisting: true, regeneratePlan: true)
-            displayName = "Pathly Demo"
             errorMessage = nil
             return true
         } catch {

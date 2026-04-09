@@ -19,6 +19,16 @@ struct OnboardingFlowView: View {
 
     @State private var viewModel = OnboardingViewModel()
     @State private var activeSheet: ActiveSheet?
+    @State private var quickSubjectName = ""
+    @State private var quickTopicInput = ""
+    @State private var quickDefaultMinutes = 90
+    @State private var quickGoalID: UUID?
+    @State private var quickSetupMessage: String?
+    @State private var availabilityPresetMessage: String?
+
+    private let quickCaptureService = TopicQuickCaptureService()
+    private let availabilityTemplateService = AvailabilityTemplateService()
+    private let planningEngine = PlanningEngine()
 
     private enum ActiveSheet: Identifiable {
         case goal(StudyGoal?)
@@ -86,7 +96,7 @@ struct OnboardingFlowView: View {
         ScrollView {
             VStack(spacing: 16) {
                 heroStepCard(
-                    eyebrow: "Pathly MVP",
+                    eyebrow: "Pathly",
                     title: "Build a realistic study plan in a few minutes.",
                     message: "Start with your name, then add the subjects, deadlines, and study time the planning engine needs."
                 )
@@ -102,22 +112,11 @@ struct OnboardingFlowView: View {
 
                 DashboardCard {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Want a fast test drive?")
+                        Text("What to expect")
                             .font(.headline)
-                        Text("Load the built-in university demo and see the rule-based planner generate a realistic week right away.")
+                        Text("Pathly turns your subjects, topics, and available study hours into a realistic weekly plan that keeps adapting as you complete work.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-
-                        Button {
-                            if viewModel.loadDemo(in: modelContext) {
-                                onFinished()
-                            }
-                        } label: {
-                            Label("Use Demo Data", systemImage: "sparkles.rectangle.stack")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(PathlyTheme.accent)
                     }
                 }
             }
@@ -133,6 +132,63 @@ struct OnboardingFlowView: View {
                     title: "Add the exams and topics that matter.",
                     message: "Weakness levels, estimates, and target dates are what make the plan adaptive instead of random."
                 )
+
+                DashboardCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("Quick setup", systemImage: "wand.and.stars")
+                            .font(.headline)
+                            .foregroundStyle(PathlyTheme.ink)
+
+                        Text("Create a subject and paste its outline in one shot. Pathly will fill in sensible defaults so you can refine later instead of up front.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        TextField("Subject name", text: $quickSubjectName)
+                            .textFieldStyle(.roundedBorder)
+
+                        TextField(
+                            "Functions\nLimits\nDerivatives\nIntegrals | 120",
+                            text: $quickTopicInput,
+                            axis: .vertical
+                        )
+                        .textFieldStyle(.roundedBorder)
+                        .lineLimit(6...10)
+
+                        Picker("Default workload", selection: $quickDefaultMinutes) {
+                            Text("45m").tag(45)
+                            Text("90m").tag(90)
+                            Text("150m").tag(150)
+                        }
+                        .pickerStyle(.segmented)
+
+                        Picker("Attach to goal", selection: $quickGoalID) {
+                            Text("None").tag(UUID?.none)
+                            ForEach(goals) { goal in
+                                Text(goal.title).tag(UUID?.some(goal.id))
+                            }
+                        }
+                        .pickerStyle(.menu)
+
+                        Button {
+                            createQuickSubject()
+                        } label: {
+                            Label("Create Subject + Topics", systemImage: "sparkles")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(PathlyTheme.accent)
+                        .disabled(
+                            quickSubjectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                            quickTopicInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        )
+
+                        if let quickSetupMessage {
+                            Text(quickSetupMessage)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
 
                 DashboardCard {
                     VStack(alignment: .leading, spacing: 12) {
@@ -158,7 +214,7 @@ struct OnboardingFlowView: View {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(goal.title)
                                                 .foregroundStyle(PathlyTheme.ink)
-                                            Text(goal.targetDate.formatted(date: .abbreviated, time: .omitted))
+                                            Text(goal.targetDate, format: Date.FormatStyle(date: .abbreviated, time: .omitted))
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
@@ -255,6 +311,20 @@ struct OnboardingFlowView: View {
 
                 DashboardCard {
                     VStack(alignment: .leading, spacing: 12) {
+                        AvailabilityPresetPicker { template in
+                            applyAvailabilityPreset(template)
+                        }
+
+                        if let availabilityPresetMessage {
+                            Text(availabilityPresetMessage)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                DashboardCard {
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text("Weekly availability")
                                 .font(.headline)
@@ -324,7 +394,11 @@ struct OnboardingFlowView: View {
                         MetricTile(title: "Availability", value: "\(blocks.count) blocks")
                         MetricTile(
                             title: "Profile",
-                            value: viewModel.displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Student" : viewModel.displayName
+                            value: LocalizedStringKey(
+                                viewModel.displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                    ? PathlyL10n.string("common.student", fallback: "Student")
+                                    : viewModel.displayName
+                            )
                         )
                     }
                 }
@@ -333,7 +407,7 @@ struct OnboardingFlowView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("What happens next")
                             .font(.headline)
-                        Text("Today’s screen will show your highest-priority tasks first. Completing, partially finishing, or skipping them will automatically reshape the next 7 days.")
+                        Text("Today’s screen will surface one clear next session first. Completing, logging details, or skipping it will automatically reshape the next 7 days.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -389,13 +463,90 @@ struct OnboardingFlowView: View {
         .padding(.top, 12)
     }
 
-    private func heroStepCard(eyebrow: String, title: String, message: String) -> some View {
+    private func createQuickSubject() {
+        let goal = goals.first { $0.id == quickGoalID }
+        let subjectName = quickSubjectName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        do {
+            let result = try quickCaptureService.createSubjectAndTopics(
+                subjectName: subjectName,
+                goal: goal,
+                topicInput: quickTopicInput,
+                defaultMinutes: quickDefaultMinutes,
+                in: modelContext
+            )
+            try modelContext.save()
+            _ = try planningEngine.regeneratePlan(in: modelContext)
+
+            let createdKey = result.createdCount == 1 ? "onboarding.quick_setup.created.singular" : "onboarding.quick_setup.created.plural"
+            let createdFallback = result.createdCount == 1
+                ? "Created %d topic in %@."
+                : "Created %d topics in %@."
+            let createdMessage = PathlyL10n.format(createdKey, fallback: createdFallback, result.createdCount, subjectName)
+
+            if result.duplicateCount > 0 {
+                let duplicateKey = result.duplicateCount == 1
+                    ? "onboarding.quick_setup.duplicates.singular"
+                    : "onboarding.quick_setup.duplicates.plural"
+                let duplicateFallback = result.duplicateCount == 1
+                    ? " %d duplicate line was skipped."
+                    : " %d duplicate lines were skipped."
+                quickSetupMessage = createdMessage + PathlyL10n.format(
+                    duplicateKey,
+                    fallback: duplicateFallback,
+                    result.duplicateCount
+                )
+            } else {
+                quickSetupMessage = createdMessage
+            }
+            quickSubjectName = ""
+            quickTopicInput = ""
+            quickGoalID = nil
+            viewModel.errorMessage = nil
+        } catch {
+            viewModel.errorMessage = error.localizedDescription
+        }
+    }
+
+    private func applyAvailabilityPreset(_ template: AvailabilityTemplate) {
+        do {
+            let result = try availabilityTemplateService.apply(template, in: modelContext)
+            try modelContext.save()
+            _ = try planningEngine.regeneratePlan(in: modelContext)
+
+            if result.insertedCount > 0 {
+                let key = result.insertedCount == 1
+                    ? "availability.template.added.singular"
+                    : "availability.template.added.plural"
+                let fallback = result.insertedCount == 1
+                    ? "Added %d block from %@."
+                    : "Added %d blocks from %@."
+                availabilityPresetMessage = PathlyL10n.format(
+                    key,
+                    fallback: fallback,
+                    result.insertedCount,
+                    template.title
+                )
+            } else {
+                availabilityPresetMessage = PathlyL10n.format(
+                    "availability.template.exists.weekly",
+                    fallback: "%@ is already in your weekly plan.",
+                    template.title
+                )
+            }
+            viewModel.errorMessage = nil
+        } catch {
+            viewModel.errorMessage = error.localizedDescription
+        }
+    }
+
+    private func heroStepCard(eyebrow: LocalizedStringKey, title: LocalizedStringKey, message: LocalizedStringKey) -> some View {
         ZStack(alignment: .bottomLeading) {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(PathlyTheme.heroGradient)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(eyebrow.uppercased())
+                Text(eyebrow)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.75))
 

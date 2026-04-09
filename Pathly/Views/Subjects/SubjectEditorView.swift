@@ -36,7 +36,7 @@ struct SubjectEditorView: View {
                     }
                 }
             }
-            .navigationTitle(subject == nil ? "New Subject" : "Edit Subject")
+            .navigationTitle(subject == nil ? Text("New Subject") : Text("Edit Subject"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -63,7 +63,10 @@ struct SubjectEditorView: View {
     private func saveSubject() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            errorMessage = "Give this subject a name so you can track its topics clearly."
+            errorMessage = PathlyL10n.string(
+                "error.subject.name_required",
+                fallback: "Give this subject a name so you can track its topics clearly."
+            )
             return
         }
 

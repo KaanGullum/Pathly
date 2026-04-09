@@ -34,7 +34,13 @@ struct GoalCapacityWarning: Identifiable {
     var id: UUID { goal.id }
 
     var message: String {
-        "\(goal.title) needs about \(minutesOverCapacity) more minutes than your current availability before \(goal.targetDate.formatted(date: .abbreviated, time: .omitted))."
+        PathlyL10n.format(
+            "analytics.goal_warning.message",
+            fallback: "%@ needs about %d more minutes than your current availability before %@.",
+            goal.title,
+            minutesOverCapacity,
+            PathlyL10n.abbreviatedDate(goal.targetDate)
+        )
     }
 }
 
@@ -128,7 +134,11 @@ final class AnalyticsService {
                     score: Double($0.clampedWeakness),
                     progress: $0.progress,
                     remainingMinutes: $0.remainingMinutes,
-                    reason: "Weakness \( $0.clampedWeakness ) / 5"
+                    reason: PathlyL10n.format(
+                        "analytics.weakness.reason",
+                        fallback: "Weakness %d / 5",
+                        $0.clampedWeakness
+                    )
                 )
             }
 
@@ -190,15 +200,19 @@ final class AnalyticsService {
         }.count
 
         if urgencyWeight(for: topic.goal?.targetDate, referenceDate: referenceDate) >= 30 {
-            return "Deadline is close"
+            return PathlyL10n.string("analytics.risk.deadline_close", fallback: "Deadline is close")
         }
         if missedCount > 0 {
-            return "\(missedCount) recent missed task\(missedCount == 1 ? "" : "s")"
+            return PathlyL10n.format(
+                missedCount == 1 ? "analytics.risk.missed_task.singular" : "analytics.risk.missed_task.plural",
+                fallback: missedCount == 1 ? "%d recent missed task" : "%d recent missed tasks",
+                missedCount
+            )
         }
         if topic.progress < 0.4 {
-            return "Low completion progress"
+            return PathlyL10n.string("analytics.risk.low_progress", fallback: "Low completion progress")
         }
-        return "Needs attention soon"
+        return PathlyL10n.string("analytics.risk.attention_soon", fallback: "Needs attention soon")
     }
 
     private func urgencyWeight(for targetDate: Date?, referenceDate: Date) -> Double {
